@@ -47,16 +47,23 @@ head(rodents_raw)
 ```
 
 ***Check in:*** What data structure is each of the following columns: censusdate, note1, wgt?
+censusdate is a "date" which I presume is a type of string, note1 is "double", and wgt is "double"
 
 -   **Chunk 4:** Use one series of piped commands to create a new data object, “rodents”, that omits any rows from rodents_raw that have data in the “note1” column and excludes rows that have NA values for weight or species.
 
 ```{r Chunk 4}
 
-rodents <- 
+rodents <- rodents_raw %>%
+  filter(!is.na(wgt),                 #i don't understand the logic of is not na removes na
+         !is.na(species)) %>%
+  filter(is.na(note1))                #conversely why does this remove everything but na?
 
+view(rodents)
 ```
 
 ***Check in:*** How many rows are retained in your **rodents** object?
+There seems to be 68,510 rows from 78,290
+
 
 -   **Chunk 5:** Use an appropriate dplyr function to create new, separate columns for year and month in your “rodents” object.
 
@@ -64,14 +71,20 @@ rodents <-
 
 # Create new, separate columns for year and month
 rodents <- rodents %>%
-
+  mutate(month = month(censusdate),
+         year = year(censusdate))
+view(rodents)
 ```
 
 -   **Chunk 6:** Create a new data object (“recent_rodents”) that only retains "rodents" observations from April 2015 onward. This data object should keep only the columns for year, month, plot, species, sex, and weight, in that order.
 
 ```{r Chunk 6}
+recent_rodents <- rodents %>%
+  select(year, month, plot, species, sex, wgt) %>%
+  filter(year >= 2015)   #if i used this right, it will filter for 2015 and on. I am not sure how to filter for month
+                         #i think data set start collecting in April
 
-
+view(recent_rodents)
 
 ```
 
@@ -80,29 +93,45 @@ rodents <- rodents %>%
 ```{r Chunk 7}
 
 # Shared columns between recent_rodents and plot_trt
-
-
+names(recent_rodents)  #plot
+names(plot_trt)        #plot
+names(recent_rodents) %>%      #this does the above work for us
+  intersect(names(plot_trt))
 
 # Join the two datasets into a new object 
-rodent_trt <- 
+rodent_trt <- full_join(recent_rodents, plot_trt) %>%
+  arrange(year, month)
+
+view(rodent_trt)
 
 ```
 
 ***Check-in:*** Which column(s) were shared between the two datasets? How many rows and columns are in the rodent_trt object?
+The "plot" column was shared between the two datasets. There are now 15,776 rows and 7 columns in the rodent_trt object.
+
 
 -   **Chunk 8:** Use a series of piped commands to produce a summary table of mean weight and standard error of rodents captured in each plot treatment type. Round the mean and standard error to two decimal places, then print the summary table.
 
 ```{r Chunk 8}
+plot_trt %>% 
+  distinct(treatment)
 
-mean_biomass <- 
+mean_biomass <- rodent_trt %>%
+  group_by(treatment) %>% #we group by the three treatment types
+  summarize(averageWeight = round(mean(wgt), 2), standardError = round(sd(wgt) / sqrt(n()), 2) ) #this gives our average weight and                                                                                                    #standard error rounded to 2 decimal                                                                                                  #places
 
 # Print summary table
-
+view(mean_biomass)
 
 ```
 
 ***Check-in:*** Which treatment type had the highest mean rodent biomass? Which had the lowest? Do these results surprise you? Why or why not?
+The "unmanipulated control" had the highest mean rodent biomass. "All rodents removed" had the next highest biomass. The lowest biomass was the "Kangaroo rats removed" treatment. I am a little surprised that "All rodents removed" treatment was not the lowest treatment, but I can't be sure if I did my commands correctly, so the output might be wrong in the first place. In fact, if all rodents were removed, I would expect there to be no biomass, unless I am also misunderstanding what is meant by biomass.
+
 
 ***Mini-reflection:*** On a scale of 1 (very easy) to 5 (very difficult), please rate how this assignment went for you and provide at least a 1-sentence explanation for your rating.
+I give this assignment a 5 because I feel so lost. I feel like this should be intuitive, especially with the NEON data_wrangle walkthrough Rmd, but it just is not clicking. It is learning a new language paired with understanding data manipulation. I also feel so behind because I missed a day with NEON R data pulling, but I don't even think that would have helped as much with this assignment. I think a full list of commands would make this easier and maybe even a one-on-one. I found it hard to even know what questions to ask or what to search, but the stack overflow and dplyr websites helped a little bit. I did not use AI and I would argue that that would not have made it easier since I wouldn't know exactly what to ask or what the output it gives would mean. I can't tell if this is just a lack of groundwork knowledge I somehow missed in class or if this is just how learning a new language appears, but I got very frustrated in a way only coding has ever produced in me....
+
+
 
 Assignment citation: Raw data were accessed using the [`portalr` package](https://github.com/weecology/portalr).
