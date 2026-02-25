@@ -1,8 +1,8 @@
 ---
 title: "Rmarkdown data wrangling practice"
 output: html_document
-author: "Your Name"
-date: "YYYY-MM-DD"
+author: "Zachary Krausman"
+date: "2026-02-24"
 ---
 
 ```{r Chunk 1, include = FALSE}
@@ -26,7 +26,8 @@ In your .Rmd file, complete each code chunk below to accomplish the task. Answer
 ```{r Chunk 2}
 
 # Load tidyverse and here packages
-    
+library(tidyverse)
+library(here)
 
 ```
 
@@ -35,13 +36,13 @@ In your .Rmd file, complete each code chunk below to accomplish the task. Answer
 ```{r Chunk 3}
 
 # Read in raw rodent data
-rodents_raw <- 
+rodents_raw <- read_csv(here("data", "raw", "portal_rodent.csv"))
 
 # Read in plot treatment data
-plot_trt <- 
+plot_trt <- read_csv(here("data", "raw", "portal_plot_treatments.csv"))
 
 # Preview the rodent data structure
-
+head(rodents_raw)
 
 ```
 
